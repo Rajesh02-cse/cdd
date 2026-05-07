@@ -276,7 +276,8 @@ const Dashboard = ({ farmerName }) => {
   );
 };
 
-const DetectPage = () => {
+// --- UPDATED: SCAN MODAL COMPONENT ---
+const ScanModal = ({ isOpen, onClose }) => {
   const [image, setImage] = useState(null);
   const [status, setStatus] = useState('idle');
   const [result, setResult] = useState(null);
@@ -298,63 +299,81 @@ const DetectPage = () => {
     }
   };
 
-  return (
-    <div className="max-w-4xl mx-auto space-y-10">
-      <div className="text-center space-y-2">
-        <h2 className="text-4xl font-black bg-clip-text text-transparent bg-gradient-to-r from-green-400 to-emerald-600 uppercase tracking-tighter">AI Diagnostic Center</h2>
-        <p className="text-slate-400 italic">Upload a field sample for deep-tissue neural analysis.</p>
-      </div>
+  if (!isOpen) return null;
 
-      <GlassCard className="p-0 overflow-hidden border-green-500/20 relative">
-        {!image ? (
-          <label className="cursor-pointer block">
-            <input type="file" className="hidden" onChange={handleUpload} accept="image/*" />
-            <div className="p-20 flex flex-col items-center justify-center bg-green-500/5 hover:bg-green-500/10 transition-all group min-h-[300px]">
-              <motion.div animate={{ y: [0, -10, 0] }} transition={{ repeat: Infinity, duration: 3 }} className="w-24 h-24 bg-green-500 rounded-3xl flex items-center justify-center mb-6 shadow-lg shadow-green-500/20"><Upload className="text-black" size={32} /></motion.div>
-              <h3 className="text-2xl font-bold mb-2 text-white tracking-tight uppercase">Start Field Scan</h3>
-              <p className="text-slate-500 text-sm">Take a photo of the affected area or browse files</p>
-            </div>
-          </label>
-        ) : (
-          <div className="p-6">
-            <div className="relative rounded-[2.5rem] overflow-hidden aspect-video bg-black flex items-center justify-center border border-white/5">
-              <img src={image} className="w-full h-full object-cover opacity-60" alt="Preview" />
-              {status === 'scanning' && (
-                <>
-                  <motion.div initial={{ top: 0 }} animate={{ top: "100%" }} transition={{ repeat: Infinity, duration: 1.5, ease: "linear" }} className="absolute left-0 w-full h-1 bg-green-400 shadow-[0_0_20px_#22c55e] z-20" />
-                  <div className="absolute inset-0 bg-black/40 backdrop-blur-sm flex flex-col items-center justify-center">
-                    <p className="text-green-400 font-black tracking-[0.3em] text-sm uppercase animate-pulse">Running Neural Scan...</p>
-                    <p className="text-white/40 text-[10px] mt-2 font-mono uppercase">Optimizing image vectors</p>
+  return (
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+      <motion.div 
+        initial={{ opacity: 0 }} 
+        animate={{ opacity: 1 }} 
+        className="absolute inset-0 bg-black/80 backdrop-blur-md" 
+        onClick={onClose}
+      />
+      <motion.div 
+        initial={{ opacity: 0, scale: 0.9, y: 20 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto"
+      >
+        <div className="flex justify-end mb-4">
+          <button onClick={onClose} className="p-2 bg-white/10 rounded-full text-white hover:bg-white/20 transition-all">
+            <X size={24} />
+          </button>
+        </div>
+        
+        <div className="text-center space-y-2 mb-6">
+          <h2 className="text-4xl font-black bg-clip-text text-transparent bg-gradient-to-r from-green-400 to-emerald-600 uppercase tracking-tighter">AI Diagnostic Center</h2>
+          <p className="text-slate-400 italic">Upload a field sample for deep-tissue neural analysis.</p>
+        </div>
+
+        <GlassCard className="p-0 overflow-hidden border-green-500/20 relative">
+          {!image ? (
+            <label className="cursor-pointer block">
+              <input type="file" className="hidden" onChange={handleUpload} accept="image/*" />
+              <div className="p-20 flex flex-col items-center justify-center bg-green-500/5 hover:bg-green-500/10 transition-all group min-h-[300px]">
+                <motion.div animate={{ y: [0, -10, 0] }} transition={{ repeat: Infinity, duration: 3 }} className="w-24 h-24 bg-green-500 rounded-3xl flex items-center justify-center mb-6 shadow-lg shadow-green-500/20"><Upload className="text-black" size={32} /></motion.div>
+                <h3 className="text-2xl font-bold mb-2 text-white tracking-tight uppercase">Start Field Scan</h3>
+                <p className="text-slate-500 text-sm">Take a photo of the affected area or browse files</p>
+              </div>
+            </label>
+          ) : (
+            <div className="p-6">
+              <div className="relative rounded-[2.5rem] overflow-hidden aspect-video bg-black flex items-center justify-center border border-white/5">
+                <img src={image} className="w-full h-full object-cover opacity-60" alt="Preview" />
+                {status === 'scanning' && (
+                  <>
+                    <motion.div initial={{ top: 0 }} animate={{ top: "100%" }} transition={{ repeat: Infinity, duration: 1.5, ease: "linear" }} className="absolute left-0 w-full h-1 bg-green-400 shadow-[0_0_20px_#22c55e] z-20" />
+                    <div className="absolute inset-0 bg-black/40 backdrop-blur-sm flex flex-col items-center justify-center">
+                      <p className="text-green-400 font-black tracking-[0.3em] text-sm uppercase animate-pulse">Running Neural Scan...</p>
+                      <p className="text-white/40 text-[10px] mt-2 font-mono uppercase">Optimizing image vectors</p>
+                    </div>
+                  </>
+                )}
+              </div>
+              {status === 'complete' && (
+                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mt-8 space-y-6">
+                  <div className="grid md:grid-cols-2 gap-6">
+                    <div className="p-6 bg-red-500/10 border border-red-500/20 rounded-3xl">
+                      <span className="text-[10px] font-black text-red-400 uppercase tracking-widest mb-2 block tracking-[0.2em]">Diagnosis Report</span>
+                      <h4 className="text-3xl font-black text-white">{result.disease}</h4>
+                      <div className="mt-2 text-green-400 text-xs font-bold font-mono">Precision Confidence: {result.confidence}%</div>
+                    </div>
+                    <div className="p-6 bg-green-500/10 border border-green-500/20 rounded-3xl">
+                      <span className="text-[10px] font-black text-green-400 uppercase tracking-widest mb-2 block tracking-[0.2em]">AI Prescription</span>
+                      <p className="text-slate-200 text-sm leading-relaxed font-bold">{result.treatment}</p>
+                      <p className="text-slate-500 text-[10px] mt-4 uppercase font-black">Prevention Tip</p>
+                      <p className="text-slate-400 text-xs">{result.prevention}</p>
+                    </div>
                   </div>
-                </>
+                  <button onClick={() => {setImage(null); setStatus('idle');}} className="w-full py-4 bg-white/5 hover:bg-white/10 rounded-2xl text-[10px] font-black uppercase tracking-[0.3em] transition-all border border-white/5">Initiate New Diagnosis</button>
+                </motion.div>
               )}
             </div>
-            {status === 'complete' && (
-              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mt-8 space-y-6">
-                <div className="grid md:grid-cols-2 gap-6">
-                  <div className="p-6 bg-red-500/10 border border-red-500/20 rounded-3xl">
-                    <span className="text-[10px] font-black text-red-400 uppercase tracking-widest mb-2 block tracking-[0.2em]">Diagnosis Report</span>
-                    <h4 className="text-3xl font-black text-white">{result.disease}</h4>
-                    <div className="mt-2 text-green-400 text-xs font-bold font-mono">Precision Confidence: {result.confidence}%</div>
-                  </div>
-                  <div className="p-6 bg-green-500/10 border border-green-500/20 rounded-3xl">
-                    <span className="text-[10px] font-black text-green-400 uppercase tracking-widest mb-2 block tracking-[0.2em]">AI Prescription</span>
-                    <p className="text-slate-200 text-sm leading-relaxed font-bold">{result.treatment}</p>
-                    <p className="text-slate-500 text-[10px] mt-4 uppercase font-black">Prevention Tip</p>
-                    <p className="text-slate-400 text-xs">{result.prevention}</p>
-                  </div>
-                </div>
-                <button onClick={() => {setImage(null); setStatus('idle');}} className="w-full py-4 bg-white/5 hover:bg-white/10 rounded-2xl text-[10px] font-black uppercase tracking-[0.3em] transition-all border border-white/5">Initiate New Diagnosis</button>
-              </motion.div>
-            )}
-          </div>
-        )}
-      </GlassCard>
+          )}
+        </GlassCard>
+      </motion.div>
     </div>
   );
 };
-
-// ... ChatPage, MonitorPage, Settings remain same ...
 
 const ChatPage = () => {
   const [messages, setMessages] = useState([{ role: 'ai', text: 'ByteFarmers node active. Ask me anything.' }]);
@@ -417,10 +436,10 @@ export default function App() {
   const [farmerName, setFarmerName] = useState('');
   const [tab, setTab] = useState('dashboard');
   const [side, setSide] = useState(true);
+  const [isScanOpen, setIsScanOpen] = useState(false);
 
   if (!auth) return <LoginPage onLogin={(name) => { setAuth(true); setFarmerName(name); }} />;
 
-  // UPDATED ITEMS: Disease Scan removed from sidebar
   const items = [
     { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard size={20} /> },
     { id: 'chat', label: 'AI FarmBot', icon: <MessageSquare size={20} /> },
@@ -428,9 +447,21 @@ export default function App() {
     { id: 'settings', label: 'Settings', icon: <Settings size={20} /> },
   ];
 
+  // Logic to handle mobile sidebar auto-close
+  const handleTabChange = (tabId) => {
+    setTab(tabId);
+    if (window.innerWidth < 1024) {
+      setSide(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#08140d] text-slate-200 flex font-['Inter'] overflow-x-hidden">
       <div className="fixed top-[-10%] left-[-5%] w-[40%] h-[40%] bg-green-900/20 blur-[120px] rounded-full z-0" />
+      
+      {/* SCAN MODAL POPUP */}
+      <ScanModal isOpen={isScanOpen} onClose={() => setIsScanOpen(false)} />
+
       <aside className={`fixed lg:relative z-50 h-screen transition-all duration-300 bg-black/60 backdrop-blur-2xl border-r border-white/5 ${side ? 'w-72' : 'w-0 lg:w-20'} overflow-hidden`}>
         <div className="p-8 flex items-center gap-3">
           <div className="min-w-[40px] h-10 bg-green-500 rounded-2xl flex items-center justify-center shadow-lg font-black text-black">BF</div>
@@ -438,7 +469,7 @@ export default function App() {
         </div>
         <nav className="mt-8 px-4 space-y-2">
           {items.map((i) => (
-            <button key={i.id} onClick={() => setTab(i.id)} className={`w-full flex items-center gap-4 px-4 py-3.5 rounded-2xl transition-all ${tab === i.id ? "bg-green-500 text-black font-black" : "hover:bg-white/5 text-slate-400"}`}>
+            <button key={i.id} onClick={() => handleTabChange(i.id)} className={`w-full flex items-center gap-4 px-4 py-3.5 rounded-2xl transition-all ${tab === i.id ? "bg-green-500 text-black font-black" : "hover:bg-white/5 text-slate-400"}`}>
               {i.icon} {side && <span className="text-sm">{i.label}</span>}
             </button>
           ))}
@@ -450,9 +481,9 @@ export default function App() {
           <button onClick={() => setSide(!side)} className="p-2.5 bg-white/5 rounded-xl text-white">{side ? <X size={20} /> : <Menu size={20} />}</button>
           
           <div className="flex items-center gap-6">
-            {/* UPDATED: DISEASE SCAN BUTTON IN HEADER */}
+            {/* UPDATED: DISEASE SCAN OPENS MODAL POPUP */}
             <button 
-              onClick={() => setTab('detect')} 
+              onClick={() => setIsScanOpen(true)} 
               className="flex items-center gap-2 px-4 py-2 bg-green-500/10 border border-green-500/30 rounded-xl hover:bg-green-500/20 transition-all group"
             >
               <Bug size={16} className="text-green-500 group-hover:scale-110 transition-transform" />
@@ -465,14 +496,15 @@ export default function App() {
             </div>
 
             <div className="flex items-center gap-3 border-l border-white/10 pl-4">
-              {/* UPDATED: LOGOUT BUTTON NEXT TO PROFILE */}
-              <button onClick={() => setAuth(false)} className="p-2 hover:bg-red-500/10 rounded-lg text-slate-500 hover:text-red-500 transition-colors">
-                <LogOut size={18} />
-              </button>
-
+              {/* SWAPPED: Profile icon is now first */}
               <div className="w-10 h-10 rounded-2xl border border-green-500/30 p-0.5 bg-slate-800 flex items-center justify-center text-[10px] font-black text-green-500 uppercase">
                 {farmerName ? farmerName.substring(0,2) : 'F1'}
               </div>
+
+              {/* SWAPPED: Logout button is now second */}
+              <button onClick={() => setAuth(false)} className="p-2 hover:bg-red-500/10 rounded-lg text-slate-500 hover:text-red-500 transition-colors">
+                <LogOut size={18} />
+              </button>
             </div>
           </div>
         </header>
@@ -480,7 +512,6 @@ export default function App() {
         <main className="p-6 md:p-10">
           <AnimatePresence mode="wait">
             {tab === 'dashboard' && <motion.div key="dash" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}><Dashboard farmerName={farmerName} /></motion.div>}
-            {tab === 'detect' && <motion.div key="detect" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}><DetectPage /></motion.div>}
             {tab === 'chat' && <motion.div key="chat" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}><ChatPage /></motion.div>}
             {tab === 'monitor' && <motion.div key="monitor" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}><MonitorPage /></motion.div>}
             {tab === 'settings' && (
